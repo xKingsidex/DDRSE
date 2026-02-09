@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Classement</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .tab-nav {
+      display: flex;
+      gap: var(--space-1);
+      background: var(--neutral-100);
+      padding: 4px;
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-6);
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: var(--space-2) var(--space-5);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--neutral-600);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+    }
+    .tab-btn:hover {
+      color: var(--neutral-800);
+    }
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--neutral-900);
+      font-weight: var(--font-semibold);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .podium {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+      padding: var(--space-8) 0;
+    }
+    .podium-item {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .podium-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: var(--font-bold);
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-2);
+    }
+    .podium-item.first .podium-avatar {
+      width: 72px;
+      height: 72px;
+      font-size: var(--text-xl);
+    }
+    .podium-name {
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-1);
+    }
+    .podium-xp {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-3);
+    }
+    .podium-bar {
+      width: 100px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: var(--space-4);
+      color: white;
+      font-size: var(--text-2xl);
+      font-weight: 800;
+    }
+    .podium-item.first .podium-bar {
+      height: 160px;
+      background: linear-gradient(180deg, var(--warning-500), var(--orange-500));
+    }
+    .podium-item.second .podium-bar {
+      height: 120px;
+      background: linear-gradient(180deg, var(--neutral-400), var(--neutral-500));
+    }
+    .podium-item.third .podium-bar {
+      height: 90px;
+      background: linear-gradient(180deg, #cd7f32, #a0522d);
+    }
+
+    .ranking-table {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .ranking-row {
+      display: flex;
+      align-items: center;
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--neutral-100);
+      transition: background var(--transition-fast);
+    }
+    .ranking-row:last-child {
+      border-bottom: none;
+    }
+    .ranking-row:hover {
+      background: var(--neutral-50);
+    }
+    .ranking-row.current-user {
+      background: var(--primary-50);
+      border-left: 3px solid var(--primary-500);
+    }
+    .rank-number {
+      width: 40px;
+      font-weight: var(--font-bold);
+      font-size: var(--text-base);
+      color: var(--neutral-400);
+      text-align: center;
+    }
+    .ranking-row:nth-child(1) .rank-number { color: var(--warning-500); font-size: var(--text-lg); }
+    .ranking-row:nth-child(2) .rank-number { color: var(--neutral-500); font-size: var(--text-lg); }
+    .ranking-row:nth-child(3) .rank-number { color: #cd7f32; font-size: var(--text-lg); }
+    .rank-user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+    }
+    .rank-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: var(--font-bold);
+      font-size: var(--text-xs);
+    }
+    .rank-name {
+      font-weight: var(--font-medium);
+      color: var(--neutral-800);
+      font-size: var(--text-sm);
+    }
+    .rank-class {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+    .rank-xp {
+      font-weight: var(--font-semibold);
+      color: var(--warning-600);
+      font-size: var(--text-sm);
+      width: 100px;
+      text-align: right;
+    }
+    .rank-level {
+      width: 80px;
+      text-align: center;
+    }
+    .rank-streak {
+      width: 80px;
+      text-align: center;
+      font-size: var(--text-sm);
+      color: var(--orange-600);
+    }
+    .rank-change {
+      width: 40px;
+      text-align: center;
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+    }
+    .rank-change.up { color: var(--success-500); }
+    .rank-change.down { color: var(--danger-500); }
+    .rank-change.same { color: var(--neutral-400); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div><div class="logo-text">ÉducIA</div><div class="logo-subtitle">Plateforme nationale</div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Tableau de bord</span></a>
+          <a href="catalog.html" class="nav-item"><span class="nav-icon">📚</span><span>Mes cours</span></a>
+          <a href="exercise.html" class="nav-item"><span class="nav-icon">✏️</span><span>Exercices</span></a>
+          <a href="rankings.html" class="nav-item active"><span class="nav-icon">🏆</span><span>Classement</span></a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Mon profil</span></a>
+          <a href="results.html" class="nav-item"><span class="nav-icon">🏅</span><span>Récompenses</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info"><div class="user-name">Lucas Martin</div><div class="user-class">Seconde 4 — Lycée Voltaire</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Accueil</span><span class="separator">/</span><span class="current">Classement</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <h1 class="text-2xl font-bold mb-6" style="color: var(--neutral-900);">Classement</h1>
+
+        <div class="tab-nav" style="margin-bottom: var(--space-8);">
+          <button class="tab-btn active">🏫 Ma classe</button>
+          <button class="tab-btn">🏛️ Établissement</button>
+          <button class="tab-btn">🇫🇷 National</button>
+        </div>
+
+        <!-- Podium -->
+        <div class="podium animate-fadeInUp">
+          <div class="podium-item second">
+            <div class="podium-avatar" style="background: linear-gradient(135deg, #94a3b8, #64748b);">EC</div>
+            <div class="podium-name">Emma Coulon</div>
+            <div class="podium-xp">3 120 XP</div>
+            <div class="podium-bar">2</div>
+          </div>
+          <div class="podium-item first">
+            <div style="font-size: 28px; margin-bottom: var(--space-2);">👑</div>
+            <div class="podium-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--orange-500));">TR</div>
+            <div class="podium-name">Thomas Renard</div>
+            <div class="podium-xp">3 580 XP</div>
+            <div class="podium-bar">1</div>
+          </div>
+          <div class="podium-item third">
+            <div class="podium-avatar" style="background: linear-gradient(135deg, #cd7f32, #a0522d);">LD</div>
+            <div class="podium-name">Léa Dubois</div>
+            <div class="podium-xp">2 890 XP</div>
+            <div class="podium-bar">3</div>
+          </div>
+        </div>
+
+        <!-- Ranking Table -->
+        <div class="ranking-table animate-fadeInUp delay-1">
+          <div class="ranking-row" style="background: var(--neutral-50); border-bottom: 2px solid var(--neutral-200);">
+            <div class="rank-number" style="font-size: var(--text-xs); color: var(--neutral-500);">#</div>
+            <div class="rank-user" style="font-size: var(--text-xs); font-weight: 600; color: var(--neutral-500); text-transform: uppercase; letter-spacing: 0.05em;">Élève</div>
+            <div class="rank-xp" style="font-size: var(--text-xs); font-weight: 600; color: var(--neutral-500); text-transform: uppercase;">XP</div>
+            <div class="rank-level" style="font-size: var(--text-xs); font-weight: 600; color: var(--neutral-500); text-transform: uppercase;">Niveau</div>
+            <div class="rank-streak" style="font-size: var(--text-xs); font-weight: 600; color: var(--neutral-500); text-transform: uppercase;">Série</div>
+            <div class="rank-change" style="font-size: var(--text-xs); color: var(--neutral-500);">+/-</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">1</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--orange-500));">TR</div>
+              <div><div class="rank-name">Thomas Renard</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">3 580 XP</div>
+            <div class="rank-level"><span class="badge badge-warning">Niv. 14</span></div>
+            <div class="rank-streak">🔥 18j</div>
+            <div class="rank-change same">—</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">2</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, #94a3b8, #64748b);">EC</div>
+              <div><div class="rank-name">Emma Coulon</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">3 120 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 13</span></div>
+            <div class="rank-streak">🔥 9j</div>
+            <div class="rank-change up">↑ 1</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">3</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, #cd7f32, #a0522d);">LD</div>
+              <div><div class="rank-name">Léa Dubois</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">2 890 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 12</span></div>
+            <div class="rank-streak">🔥 14j</div>
+            <div class="rank-change down">↓ 1</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">4</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--success-500), #047857);">AB</div>
+              <div><div class="rank-name">Antoine Bernard</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">2 650 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 12</span></div>
+            <div class="rank-streak">🔥 5j</div>
+            <div class="rank-change up">↑ 2</div>
+          </div>
+
+          <div class="ranking-row current-user">
+            <div class="rank-number" style="color: var(--primary-500); font-weight: 800;">5</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--primary-400), var(--purple-500));">LM</div>
+              <div><div class="rank-name" style="color: var(--primary-700);">Lucas Martin (Toi)</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp" style="color: var(--primary-600);">2 450 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 12</span></div>
+            <div class="rank-streak">🔥 12j</div>
+            <div class="rank-change up">↑ 1</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">6</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--purple-500), var(--primary-500));">CM</div>
+              <div><div class="rank-name">Chloé Mercier</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">2 380 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 11</span></div>
+            <div class="rank-streak">🔥 7j</div>
+            <div class="rank-change down">↓ 2</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">7</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--danger-500), #b91c1c);">NG</div>
+              <div><div class="rank-name">Nathan Garcia</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">2 210 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 11</span></div>
+            <div class="rank-streak">🔥 3j</div>
+            <div class="rank-change same">—</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">8</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, var(--orange-500), #c2410c);">SP</div>
+              <div><div class="rank-name">Sarah Petit</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">2 050 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 10</span></div>
+            <div class="rank-streak">🔥 6j</div>
+            <div class="rank-change up">↑ 1</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">9</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, #059669, #047857);">MR</div>
+              <div><div class="rank-name">Maxime Robert</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">1 920 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 10</span></div>
+            <div class="rank-streak">🔥 2j</div>
+            <div class="rank-change down">↓ 1</div>
+          </div>
+
+          <div class="ranking-row">
+            <div class="rank-number">10</div>
+            <div class="rank-user">
+              <div class="rank-avatar" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">JF</div>
+              <div><div class="rank-name">Julie Faure</div><div class="rank-class">Seconde 4</div></div>
+            </div>
+            <div class="rank-xp">1 780 XP</div>
+            <div class="rank-level"><span class="badge badge-primary">Niv. 9</span></div>
+            <div class="rank-streak">🔥 4j</div>
+            <div class="rank-change up">↑ 2</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="chatbot-fab" onclick="toggleChatbot()">💬</button>
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div><div class="chatbot-name">Assistant ÉducIA</div><div class="chatbot-status">En ligne</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot"><div class="chat-avatar">🤖</div><div class="chat-bubble">Tu es 5ème de ta classe, bravo ! 🎉 Continue ta série quotidienne pour gagner des XP bonus et grimper dans le classement.</div></div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

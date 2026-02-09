@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Fonctions affines et linéaires</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .course-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: var(--space-8);
+    }
+    .course-sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-8));
+      align-self: start;
+    }
+    .chapter-nav {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+    }
+    .chapter-nav-title {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-4);
+    }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+    }
+    .chapter-item:hover {
+      background: var(--neutral-50);
+    }
+    .chapter-item.active {
+      background: var(--primary-50);
+      color: var(--primary-600);
+      font-weight: var(--font-semibold);
+    }
+    .chapter-item.completed {
+      color: var(--success-600);
+    }
+    .chapter-status {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--neutral-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .chapter-status.done {
+      background: var(--success-500);
+      border-color: var(--success-500);
+      color: white;
+    }
+    .chapter-status.current {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+      color: var(--primary-500);
+    }
+    .course-main {
+      max-width: 800px;
+    }
+    .course-header-banner {
+      background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      margin-bottom: var(--space-8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .course-header-banner h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--primary-900);
+      margin-bottom: var(--space-2);
+    }
+    .course-header-banner p {
+      color: var(--primary-700);
+      font-size: var(--text-sm);
+    }
+    .course-header-banner .course-emoji {
+      font-size: 64px;
+    }
+    .lesson-section {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      margin-bottom: var(--space-6);
+    }
+    .lesson-section h2 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .lesson-section h3 {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-800);
+      margin: var(--space-6) 0 var(--space-3);
+    }
+    .lesson-section p {
+      font-size: var(--text-sm);
+      color: var(--neutral-700);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-4);
+    }
+    .definition-box {
+      background: var(--primary-50);
+      border-left: 4px solid var(--primary-500);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-5);
+      margin: var(--space-5) 0;
+    }
+    .definition-box .def-title {
+      font-weight: var(--font-semibold);
+      color: var(--primary-700);
+      margin-bottom: var(--space-2);
+      font-size: var(--text-sm);
+    }
+    .definition-box p {
+      color: var(--primary-800);
+      margin-bottom: 0;
+    }
+    .example-box {
+      background: var(--success-50);
+      border-left: 4px solid var(--success-500);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-5);
+      margin: var(--space-5) 0;
+    }
+    .example-box .ex-title {
+      font-weight: var(--font-semibold);
+      color: var(--success-600);
+      margin-bottom: var(--space-2);
+      font-size: var(--text-sm);
+    }
+    .example-box p {
+      color: var(--neutral-700);
+      margin-bottom: 0;
+    }
+    .warning-box {
+      background: var(--warning-50);
+      border-left: 4px solid var(--warning-500);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: var(--space-5);
+      margin: var(--space-5) 0;
+    }
+    .warning-box .warn-title {
+      font-weight: var(--font-semibold);
+      color: var(--warning-600);
+      margin-bottom: var(--space-2);
+      font-size: var(--text-sm);
+    }
+    .formula-display {
+      background: var(--neutral-50);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      text-align: center;
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin: var(--space-5) 0;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+    .lesson-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-8);
+    }
+    .key-points {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+      margin: var(--space-5) 0;
+    }
+    .key-point {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      background: var(--neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .key-point-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      background: var(--primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-sm);
+      flex-shrink: 0;
+    }
+    .key-point-text {
+      font-size: var(--text-sm);
+      color: var(--neutral-700);
+      line-height: var(--leading-relaxed);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Plateforme nationale</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item">
+            <span class="nav-icon">📊</span><span>Tableau de bord</span>
+          </a>
+          <a href="catalog.html" class="nav-item active">
+            <span class="nav-icon">📚</span><span>Mes cours</span>
+          </a>
+          <a href="exercise.html" class="nav-item">
+            <span class="nav-icon">✏️</span><span>Exercices</span>
+            <span class="nav-badge">3</span>
+          </a>
+          <a href="rankings.html" class="nav-item">
+            <span class="nav-icon">🏆</span><span>Classement</span>
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Mon profil</span></a>
+          <a href="results.html" class="nav-item"><span class="nav-icon">🏅</span><span>Récompenses</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info">
+            <div class="user-name">Lucas Martin</div>
+            <div class="user-class">Seconde 4 — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Cours</span>
+            <span class="separator">/</span>
+            <span>Mathématiques</span>
+            <span class="separator">/</span>
+            <span class="current">Fonctions affines</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="course-layout">
+          <!-- Chapter Navigation -->
+          <div class="course-sidebar">
+            <div class="chapter-nav">
+              <div class="chapter-nav-title">📐 Fonctions affines</div>
+              <div class="chapter-item completed">
+                <span class="chapter-status done">✓</span>
+                <span>1. Introduction</span>
+              </div>
+              <div class="chapter-item completed">
+                <span class="chapter-status done">✓</span>
+                <span>2. Fonction linéaire</span>
+              </div>
+              <div class="chapter-item completed">
+                <span class="chapter-status done">✓</span>
+                <span>3. Fonction affine</span>
+              </div>
+              <div class="chapter-item completed">
+                <span class="chapter-status done">✓</span>
+                <span>4. Représentation graphique</span>
+              </div>
+              <div class="chapter-item active">
+                <span class="chapter-status current">▸</span>
+                <span>5. Coefficient directeur</span>
+              </div>
+              <div class="chapter-item">
+                <span class="chapter-status"></span>
+                <span>6. Ordonnée à l'origine</span>
+              </div>
+              <div class="chapter-item">
+                <span class="chapter-status"></span>
+                <span>7. Équations & inéquations</span>
+              </div>
+              <div class="chapter-item">
+                <span class="chapter-status"></span>
+                <span>8. Exercices de synthèse</span>
+              </div>
+            </div>
+
+            <div style="margin-top: var(--space-4);">
+              <div class="card" style="padding: var(--space-4);">
+                <div style="font-size: var(--text-xs); color: var(--neutral-500); margin-bottom: var(--space-2);">Progression du chapitre</div>
+                <div style="font-size: var(--text-lg); font-weight: 700; color: var(--neutral-900); margin-bottom: var(--space-3);">72%</div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 72%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lesson Content -->
+          <div class="course-main animate-fadeInUp">
+            <div class="course-header-banner">
+              <div>
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="badge badge-primary">Leçon 5 / 8</span>
+                  <span class="badge badge-success" style="margin-left: var(--space-2);">+20 XP</span>
+                </div>
+                <h1>Le coefficient directeur</h1>
+                <p>Mathématiques — Fonctions affines et linéaires</p>
+              </div>
+              <div class="course-emoji">📐</div>
+            </div>
+
+            <!-- Lesson Body -->
+            <div class="lesson-section">
+              <h2>📘 Rappel : la fonction affine</h2>
+              <p>
+                Dans les leçons précédentes, nous avons vu qu'une <strong>fonction affine</strong> est une fonction de la forme :
+              </p>
+              <div class="formula-display">
+                f(x) = ax + b
+              </div>
+              <p>
+                où <strong>a</strong> est le <em>coefficient directeur</em> et <strong>b</strong> est l'<em>ordonnée à l'origine</em>.
+                La représentation graphique d'une fonction affine est toujours une <strong>droite</strong>.
+              </p>
+
+              <h3>Qu'est-ce que le coefficient directeur ?</h3>
+              <p>
+                Le coefficient directeur <strong>a</strong> mesure la « pente » de la droite. Il indique de combien la valeur de f(x) augmente (ou diminue) lorsque x augmente de 1.
+              </p>
+
+              <div class="definition-box">
+                <div class="def-title">📌 Définition</div>
+                <p>
+                  Le <strong>coefficient directeur</strong> d'une fonction affine f(x) = ax + b est le nombre <strong>a</strong>.
+                  Il se calcule entre deux points A(x₁, y₁) et B(x₂, y₂) de la droite par la formule :
+                </p>
+              </div>
+
+              <div class="formula-display">
+                a = (y₂ - y₁) / (x₂ - x₁)
+              </div>
+
+              <div class="example-box">
+                <div class="ex-title">💡 Exemple</div>
+                <p>
+                  Soit la droite passant par les points A(1, 3) et B(4, 9).<br>
+                  Le coefficient directeur est : a = (9 - 3) / (4 - 1) = 6 / 3 = <strong>2</strong><br>
+                  La droite « monte » de 2 unités pour chaque unité vers la droite.
+                </p>
+              </div>
+
+              <h3>Interprétation graphique</h3>
+              <div class="key-points">
+                <div class="key-point">
+                  <div class="key-point-icon">📈</div>
+                  <div class="key-point-text"><strong>Si a > 0</strong> : la droite est croissante (elle monte de gauche à droite)</div>
+                </div>
+                <div class="key-point">
+                  <div class="key-point-icon">📉</div>
+                  <div class="key-point-text"><strong>Si a < 0</strong> : la droite est décroissante (elle descend de gauche à droite)</div>
+                </div>
+                <div class="key-point">
+                  <div class="key-point-icon">➡️</div>
+                  <div class="key-point-text"><strong>Si a = 0</strong> : la droite est horizontale (fonction constante)</div>
+                </div>
+                <div class="key-point">
+                  <div class="key-point-icon">⚡</div>
+                  <div class="key-point-text"><strong>Plus |a| est grand</strong>, plus la droite est « pentue » (inclinée)</div>
+                </div>
+              </div>
+
+              <div class="warning-box">
+                <div class="warn-title">⚠️ Attention</div>
+                <p>
+                  Ne confonds pas le coefficient directeur avec l'ordonnée à l'origine !
+                  Le coefficient directeur détermine la <strong>pente</strong>, tandis que l'ordonnée à l'origine détermine
+                  <strong>où la droite coupe l'axe des ordonnées</strong>.
+                </p>
+              </div>
+
+              <h3>Résumé de la leçon</h3>
+              <p>
+                Le coefficient directeur <strong>a</strong> d'une fonction affine f(x) = ax + b caractérise l'inclinaison de la droite représentative.
+                Il se calcule à partir de deux points quelconques de la droite. Son signe indique le sens de variation de la fonction.
+              </p>
+            </div>
+
+            <!-- Navigation -->
+            <div class="lesson-nav">
+              <a href="course.html" class="btn btn-outline">← Leçon précédente</a>
+              <a href="exercise.html" class="btn btn-primary btn-lg">Passer aux exercices →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="chatbot-fab" onclick="toggleChatbot()">💬<span class="fab-badge">1</span></button>
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div>
+          <div class="chatbot-name">Assistant ÉducIA</div>
+          <div class="chatbot-status">En ligne</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-bubble">Tu étudies le coefficient directeur ? C'est une notion fondamentale ! Si tu as des questions sur la formule ou l'interprétation graphique, n'hésite pas à me demander. Je t'aiderai à comprendre par toi-même. 😊</div>
+      </div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question sur la leçon...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>
