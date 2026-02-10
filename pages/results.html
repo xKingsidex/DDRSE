@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Résultats & Récompenses</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .results-hero {
+      background: linear-gradient(135deg, var(--success-600), #047857);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-10);
+      color: white;
+      text-align: center;
+      margin-bottom: var(--space-8);
+      position: relative;
+      overflow: hidden;
+    }
+    .results-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -10%;
+      width: 120%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.08) 0%, transparent 50%);
+    }
+    .results-hero .big-score {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      margin: var(--space-4) 0;
+      position: relative;
+    }
+    .results-hero .score-label {
+      font-size: var(--text-xl);
+      opacity: 0.9;
+    }
+    .results-hero .score-subtitle {
+      font-size: var(--text-base);
+      opacity: 0.75;
+      margin-top: var(--space-2);
+    }
+    .results-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    .summary-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      text-align: center;
+    }
+    .summary-card .s-icon {
+      font-size: var(--text-2xl);
+      margin-bottom: var(--space-2);
+    }
+    .summary-card .s-value {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+    }
+    .summary-card .s-label {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-top: var(--space-1);
+    }
+    .xp-earned-banner {
+      background: linear-gradient(135deg, var(--warning-500), var(--orange-500));
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-8);
+    }
+    .xp-earned-banner .xp-big {
+      font-size: var(--text-3xl);
+      font-weight: 800;
+    }
+    .xp-earned-banner .xp-text {
+      font-size: var(--text-base);
+      opacity: 0.9;
+    }
+    .xp-breakdown {
+      display: flex;
+      gap: var(--space-6);
+      font-size: var(--text-sm);
+    }
+    .xp-breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .badges-section {
+      margin-bottom: var(--space-8);
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+    }
+    .badge-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+    .badge-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .badge-card.earned {
+      border-color: var(--warning-300);
+      background: var(--warning-50);
+    }
+    .badge-card.locked {
+      opacity: 0.5;
+      filter: grayscale(0.5);
+    }
+    .badge-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-3);
+      font-size: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-name {
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-1);
+    }
+    .badge-desc {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+    .badge-card.earned .badge-date {
+      font-size: var(--text-xs);
+      color: var(--warning-600);
+      margin-top: var(--space-2);
+      font-weight: var(--font-medium);
+    }
+
+    .level-progress-section {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      margin-bottom: var(--space-8);
+    }
+    .level-progress-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+    .level-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary-500), var(--purple-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: var(--text-3xl);
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+    }
+    .level-info h3 {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+    }
+    .level-info p {
+      font-size: var(--text-sm);
+      color: var(--neutral-500);
+    }
+    .level-milestones {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-4);
+      position: relative;
+    }
+    .milestone {
+      text-align: center;
+      z-index: 1;
+    }
+    .milestone .m-level {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--neutral-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--font-bold);
+      font-size: var(--text-sm);
+      margin: 0 auto var(--space-2);
+      color: var(--neutral-500);
+    }
+    .milestone.reached .m-level {
+      background: var(--primary-500);
+      color: white;
+    }
+    .milestone.current .m-level {
+      background: linear-gradient(135deg, var(--primary-500), var(--purple-500));
+      color: white;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+    .milestone .m-name {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+    .milestone.reached .m-name,
+    .milestone.current .m-name {
+      color: var(--neutral-700);
+      font-weight: var(--font-medium);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Plateforme nationale</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Tableau de bord</span></a>
+          <a href="catalog.html" class="nav-item"><span class="nav-icon">📚</span><span>Mes cours</span></a>
+          <a href="exercise.html" class="nav-item"><span class="nav-icon">✏️</span><span>Exercices</span></a>
+          <a href="rankings.html" class="nav-item"><span class="nav-icon">🏆</span><span>Classement</span></a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Mon profil</span></a>
+          <a href="results.html" class="nav-item active"><span class="nav-icon">🏅</span><span>Récompenses</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info">
+            <div class="user-name">Lucas Martin</div>
+            <div class="user-class">Seconde 4 — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Mon espace</span>
+            <span class="separator">/</span>
+            <span class="current">Récompenses</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <!-- Hero Result -->
+        <div class="results-hero animate-fadeInUp">
+          <div class="score-label">Exercice terminé — Fonctions affines</div>
+          <div class="big-score">4/5</div>
+          <div class="score-subtitle">Excellent travail Lucas ! Tu maîtrises bien le coefficient directeur.</div>
+        </div>
+
+        <!-- XP Banner -->
+        <div class="xp-earned-banner animate-fadeInUp delay-1">
+          <div>
+            <div class="xp-text">XP gagnés pour cet exercice</div>
+            <div class="xp-big">+65 XP</div>
+          </div>
+          <div class="xp-breakdown">
+            <div class="xp-breakdown-item">✅ 4 bonnes réponses : +60 XP</div>
+            <div class="xp-breakdown-item">🔥 Bonus série : +5 XP</div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="results-summary animate-fadeInUp delay-2">
+          <div class="summary-card">
+            <div class="s-icon">✅</div>
+            <div class="s-value" style="color: var(--success-600);">4</div>
+            <div class="s-label">Bonnes réponses</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-icon">❌</div>
+            <div class="s-value" style="color: var(--danger-500);">1</div>
+            <div class="s-label">Erreur</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-icon">⏱️</div>
+            <div class="s-value">3:42</div>
+            <div class="s-label">Temps total</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-icon">📈</div>
+            <div class="s-value" style="color: var(--primary-500);">80%</div>
+            <div class="s-label">Taux de réussite</div>
+          </div>
+        </div>
+
+        <!-- Level Progress -->
+        <div class="level-progress-section animate-fadeInUp delay-3">
+          <div class="level-progress-header">
+            <div class="level-circle">12</div>
+            <div class="level-info">
+              <h3>Niveau 12 — Explorateur</h3>
+              <p>2 515 / 3 000 XP pour atteindre le niveau 13 « Chercheur »</p>
+              <div class="progress-bar progress-bar-lg" style="margin-top: var(--space-3); max-width: 400px;">
+                <div class="progress-fill" style="width: 84%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="level-milestones">
+            <div class="milestone reached"><div class="m-level">1</div><div class="m-name">Débutant</div></div>
+            <div class="milestone reached"><div class="m-level">5</div><div class="m-name">Apprenti</div></div>
+            <div class="milestone reached"><div class="m-level">10</div><div class="m-name">Découvreur</div></div>
+            <div class="milestone current"><div class="m-level">12</div><div class="m-name">Explorateur</div></div>
+            <div class="milestone"><div class="m-level">15</div><div class="m-name">Chercheur</div></div>
+            <div class="milestone"><div class="m-level">20</div><div class="m-name">Expert</div></div>
+            <div class="milestone"><div class="m-level">25</div><div class="m-name">Maître</div></div>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="badges-section animate-fadeInUp delay-4">
+          <div class="card-header">
+            <h2 class="card-title">Mes badges</h2>
+            <span class="badge badge-warning">12 / 20 obtenus</span>
+          </div>
+
+          <div class="badges-grid">
+            <div class="badge-card earned">
+              <div class="badge-icon">🧮</div>
+              <div class="badge-name">Matheux en herbe</div>
+              <div class="badge-desc">50 exercices de maths réussis</div>
+              <div class="badge-date">Obtenu le 5 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🔥</div>
+              <div class="badge-name">Flamme ardente</div>
+              <div class="badge-desc">10 jours de série consécutifs</div>
+              <div class="badge-date">Obtenu le 3 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">📚</div>
+              <div class="badge-name">Rat de bibliothèque</div>
+              <div class="badge-desc">20 leçons complétées</div>
+              <div class="badge-date">Obtenu le 28 jan.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">⚡</div>
+              <div class="badge-name">Éclair</div>
+              <div class="badge-desc">5 exercices sans erreur d'affilée</div>
+              <div class="badge-date">Obtenu le 1 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🏛️</div>
+              <div class="badge-name">Historien</div>
+              <div class="badge-desc">Chapitre Histoire à 100%</div>
+              <div class="badge-date">Obtenu le 6 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🌟</div>
+              <div class="badge-name">Première étoile</div>
+              <div class="badge-desc">Atteindre le niveau 5</div>
+              <div class="badge-date">Obtenu le 15 jan.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🤝</div>
+              <div class="badge-name">Esprit d'équipe</div>
+              <div class="badge-desc">Top 10 du classement classe</div>
+              <div class="badge-date">Obtenu le 20 jan.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🎯</div>
+              <div class="badge-name">Précision</div>
+              <div class="badge-desc">90% de réussite sur une matière</div>
+              <div class="badge-date">Obtenu le 4 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">💬</div>
+              <div class="badge-name">Curieux</div>
+              <div class="badge-desc">50 questions posées à l'IA</div>
+              <div class="badge-date">Obtenu le 25 jan.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🧬</div>
+              <div class="badge-name">Scientifique</div>
+              <div class="badge-desc">30 exercices SVT réussis</div>
+              <div class="badge-date">Obtenu le 7 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">📝</div>
+              <div class="badge-name">Plume d'or</div>
+              <div class="badge-desc">15 analyses de texte réussies</div>
+              <div class="badge-date">Obtenu le 2 fév.</div>
+            </div>
+            <div class="badge-card earned">
+              <div class="badge-icon">🌍</div>
+              <div class="badge-name">Polyglotte</div>
+              <div class="badge-desc">80% en Anglais atteint</div>
+              <div class="badge-date">Obtenu le 8 fév.</div>
+            </div>
+            <!-- Locked -->
+            <div class="badge-card locked">
+              <div class="badge-icon">👑</div>
+              <div class="badge-name">Champion</div>
+              <div class="badge-desc">1ère place classement classe</div>
+            </div>
+            <div class="badge-card locked">
+              <div class="badge-icon">💎</div>
+              <div class="badge-name">Diamant</div>
+              <div class="badge-desc">Atteindre le niveau 20</div>
+            </div>
+            <div class="badge-card locked">
+              <div class="badge-icon">🏆</div>
+              <div class="badge-name">Légende</div>
+              <div class="badge-desc">Top 10 classement national</div>
+            </div>
+            <div class="badge-card locked">
+              <div class="badge-icon">🎓</div>
+              <div class="badge-name">Érudit</div>
+              <div class="badge-desc">Tous les chapitres à 100%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action -->
+        <div style="text-align: center; margin-top: var(--space-6);">
+          <a href="exercise.html" class="btn btn-primary btn-lg">Continuer les exercices →</a>
+          <a href="dashboard.html" class="btn btn-outline btn-lg" style="margin-left: var(--space-4);">Retour au tableau de bord</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="chatbot-fab" onclick="toggleChatbot()">💬</button>
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div><div class="chatbot-name">Assistant ÉducIA</div><div class="chatbot-status">En ligne</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot"><div class="chat-avatar">🤖</div><div class="chat-bubble">Bravo pour cet exercice ! 🎉 Tu as fait 4/5, c'est un très bon score. Veux-tu que je t'explique la question que tu as ratée ?</div></div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

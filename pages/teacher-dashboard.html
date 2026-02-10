@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Espace Enseignant</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .teacher-sidebar .nav-item.active {
+      background: var(--success-50);
+      color: var(--success-600);
+    }
+    .teacher-sidebar .nav-item:hover {
+      background: var(--success-50);
+      color: var(--success-600);
+    }
+    .teacher-sidebar .logo-icon {
+      background: linear-gradient(135deg, var(--success-500), #047857) !important;
+    }
+
+    .teacher-banner {
+      background: linear-gradient(135deg, var(--success-600), #047857);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-8);
+      position: relative;
+      overflow: hidden;
+    }
+    .teacher-banner::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    }
+    .teacher-banner h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-2);
+    }
+    .teacher-banner p {
+      opacity: 0.8;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--neutral-100);
+      transition: background var(--transition-fast);
+    }
+    .student-row:hover {
+      background: var(--neutral-50);
+    }
+    .student-row:last-child {
+      border-bottom: none;
+    }
+    .student-rank {
+      width: 30px;
+      font-size: var(--text-sm);
+      color: var(--neutral-400);
+      font-weight: var(--font-semibold);
+    }
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+    }
+    .student-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: var(--text-xs);
+      font-weight: var(--font-bold);
+    }
+    .student-name {
+      font-weight: var(--font-medium);
+      font-size: var(--text-sm);
+      color: var(--neutral-800);
+    }
+    .student-col {
+      width: 100px;
+      text-align: center;
+      font-size: var(--text-sm);
+    }
+    .student-progress-col {
+      width: 140px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .student-progress-col .progress-bar {
+      flex: 1;
+    }
+    .alert-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: var(--font-semibold);
+    }
+    .alert-indicator.danger {
+      background: var(--danger-100);
+      color: var(--danger-600);
+    }
+    .alert-indicator.warning {
+      background: var(--warning-100);
+      color: var(--warning-600);
+    }
+    .alert-indicator.success {
+      background: var(--success-100);
+      color: var(--success-600);
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    .insight-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+    }
+    .insight-card h4 {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .insight-list {
+      list-style: none;
+    }
+    .insight-list li {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--neutral-100);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .insight-list li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar teacher-sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Espace Enseignant</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Suivi</div>
+          <a href="teacher-dashboard.html" class="nav-item active">
+            <span class="nav-icon">📊</span><span>Tableau de bord</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">👥</span><span>Mes classes</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">📈</span><span>Progression</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">⚠️</span><span>Alertes</span>
+            <span class="nav-badge">4</span>
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Pédagogie</div>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">📚</span><span>Contenus</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">✏️</span><span>Exercices</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">📋</span><span>Devoirs</span>
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Outils</div>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">💬</span><span>Messages</span>
+          </a>
+          <a href="admin-dashboard.html" class="nav-item">
+            <span class="nav-icon">🏛️</span><span>Vue institution</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar" style="background: linear-gradient(135deg, var(--success-500), #047857);">MD</div>
+          <div class="user-info">
+            <div class="user-name">Mme Dupont</div>
+            <div class="user-class">Mathématiques — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Espace Enseignant</span>
+            <span class="separator">/</span>
+            <span class="current">Tableau de bord</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-sm">📥 Exporter les données</button>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <!-- Banner -->
+        <div class="teacher-banner animate-fadeInUp">
+          <div>
+            <h1>Bonjour Mme Dupont 👋</h1>
+            <p>Vous avez 4 alertes élèves et 2 devoirs à corriger cette semaine.</p>
+          </div>
+          <div style="display:flex; gap: var(--space-3);">
+            <a href="#" class="btn" style="background: rgba(255,255,255,0.2); color: white; backdrop-filter: blur(5px);">📋 Nouveau devoir</a>
+            <a href="#" class="btn" style="background: rgba(255,255,255,0.2); color: white; backdrop-filter: blur(5px);">📊 Rapport</a>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-4 animate-fadeInUp delay-1" style="margin-bottom: var(--space-8);">
+          <div class="stat-card">
+            <div class="stat-icon green">👥</div>
+            <div>
+              <div class="stat-value">128</div>
+              <div class="stat-label">Élèves suivis</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">📈</div>
+            <div>
+              <div class="stat-value">73%</div>
+              <div class="stat-label">Taux de réussite moyen</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🔥</div>
+            <div>
+              <div class="stat-value">82%</div>
+              <div class="stat-label">Élèves actifs ce mois</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple">⚠️</div>
+            <div>
+              <div class="stat-value" style="color: var(--danger-500);">4</div>
+              <div class="stat-label">Élèves en difficulté</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Class Selector -->
+        <div style="display: flex; gap: var(--space-2); margin-bottom: var(--space-6);" class="animate-fadeInUp delay-1">
+          <span style="padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 500; background: var(--success-500); color: white; cursor: pointer;">Seconde 4 (32 élèves)</span>
+          <span style="padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 500; border: 1.5px solid var(--neutral-200); background: var(--white); color: var(--neutral-600); cursor: pointer;">Seconde 7 (30 élèves)</span>
+          <span style="padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 500; border: 1.5px solid var(--neutral-200); background: var(--white); color: var(--neutral-600); cursor: pointer;">Première S2 (34 élèves)</span>
+          <span style="padding: var(--space-2) var(--space-5); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 500; border: 1.5px solid var(--neutral-200); background: var(--white); color: var(--neutral-600); cursor: pointer;">Première S5 (32 élèves)</span>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="insights-grid animate-fadeInUp delay-2">
+          <div class="insight-card" style="border-left: 3px solid var(--danger-500);">
+            <h4>⚠️ Élèves en difficulté</h4>
+            <ul class="insight-list">
+              <li><span class="alert-indicator danger">Critique</span> Nathan Garcia — 38% de réussite</li>
+              <li><span class="alert-indicator danger">Critique</span> Sarah Petit — Inactive depuis 5j</li>
+              <li><span class="alert-indicator warning">Attention</span> Julie Faure — En baisse (-15%)</li>
+              <li><span class="alert-indicator warning">Attention</span> Maxime Robert — Difficulté ch.5</li>
+            </ul>
+          </div>
+          <div class="insight-card" style="border-left: 3px solid var(--warning-500);">
+            <h4>📊 Difficultés communes</h4>
+            <ul class="insight-list">
+              <li>📐 Inéquations — 45% réussite classe</li>
+              <li>📐 Système d'équations — 52% réussite</li>
+              <li>📐 Tableaux de variations — 55%</li>
+            </ul>
+            <a href="#" class="btn btn-secondary btn-sm" style="margin-top: var(--space-3); width: 100%; text-align: center;">Créer un exercice ciblé</a>
+          </div>
+          <div class="insight-card" style="border-left: 3px solid var(--success-500);">
+            <h4>🌟 Points positifs</h4>
+            <ul class="insight-list">
+              <li><span class="alert-indicator success">Bravo</span> Thomas Renard — 18j de série</li>
+              <li><span class="alert-indicator success">Top</span> Emma Coulon — 94% de réussite</li>
+              <li>📈 Moyenne classe en hausse (+5%)</li>
+              <li>🔥 25/32 élèves actifs cette semaine</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Student List -->
+        <div class="card animate-fadeInUp delay-3">
+          <div class="card-header">
+            <h2 class="card-title">Élèves — Seconde 4</h2>
+            <div style="display:flex; gap: var(--space-2);">
+              <span class="badge badge-success">25 actifs</span>
+              <span class="badge badge-warning">5 à surveiller</span>
+              <span class="badge badge-danger">2 inactifs</span>
+            </div>
+          </div>
+
+          <div class="student-row" style="background: var(--neutral-50); border-bottom: 2px solid var(--neutral-200); font-size: var(--text-xs); font-weight: 600; color: var(--neutral-500); text-transform: uppercase; letter-spacing: 0.05em;">
+            <div class="student-rank">#</div>
+            <div class="student-info">Élève</div>
+            <div class="student-col">XP</div>
+            <div class="student-progress-col">Progression</div>
+            <div class="student-col">Réussite</div>
+            <div class="student-col">Série</div>
+            <div class="student-col">Statut</div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">1</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, var(--warning-500), var(--orange-500));">TR</div>
+              <div class="student-name">Thomas Renard</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">3 580</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill success" style="width:94%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">94%</span>
+            </div>
+            <div class="student-col" style="color: var(--success-600); font-weight:600;">92%</div>
+            <div class="student-col">🔥 18j</div>
+            <div class="student-col"><span class="alert-indicator success">Excellent</span></div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">2</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, #94a3b8, #64748b);">EC</div>
+              <div class="student-name">Emma Coulon</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">3 120</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill success" style="width:88%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">88%</span>
+            </div>
+            <div class="student-col" style="color: var(--success-600); font-weight:600;">94%</div>
+            <div class="student-col">🔥 9j</div>
+            <div class="student-col"><span class="alert-indicator success">Excellent</span></div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">3</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, #cd7f32, #a0522d);">LD</div>
+              <div class="student-name">Léa Dubois</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">2 890</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill" style="width:82%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">82%</span>
+            </div>
+            <div class="student-col" style="color: var(--primary-600); font-weight:600;">78%</div>
+            <div class="student-col">🔥 14j</div>
+            <div class="student-col"><span class="alert-indicator success">Bien</span></div>
+          </div>
+
+          <div class="student-row" style="background: var(--primary-50); border-left: 3px solid var(--primary-500);">
+            <div class="student-rank">5</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, var(--primary-400), var(--purple-500));">LM</div>
+              <div class="student-name">Lucas Martin</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">2 450</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill" style="width:72%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">72%</span>
+            </div>
+            <div class="student-col" style="font-weight:600;">78%</div>
+            <div class="student-col">🔥 12j</div>
+            <div class="student-col"><span class="alert-indicator success">Bien</span></div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">7</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, var(--danger-500), #b91c1c);">NG</div>
+              <div class="student-name">Nathan Garcia</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">2 210</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill orange" style="width:38%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">38%</span>
+            </div>
+            <div class="student-col" style="color: var(--danger-500); font-weight:600;">38%</div>
+            <div class="student-col">🔥 3j</div>
+            <div class="student-col"><span class="alert-indicator danger">En difficulté</span></div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">8</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, var(--orange-500), #c2410c);">SP</div>
+              <div class="student-name">Sarah Petit</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">2 050</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill warning" style="width:45%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">45%</span>
+            </div>
+            <div class="student-col" style="color: var(--warning-600); font-weight:600;">52%</div>
+            <div class="student-col" style="color: var(--neutral-400);">5j inact.</div>
+            <div class="student-col"><span class="alert-indicator danger">Inactive</span></div>
+          </div>
+
+          <div class="student-row">
+            <div class="student-rank">10</div>
+            <div class="student-info">
+              <div class="student-avatar" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">JF</div>
+              <div class="student-name">Julie Faure</div>
+            </div>
+            <div class="student-col" style="font-weight:600; color: var(--warning-600);">1 780</div>
+            <div class="student-progress-col">
+              <div class="progress-bar"><div class="progress-fill warning" style="width:52%;"></div></div>
+              <span style="font-size: var(--text-xs); font-weight: 600;">52%</span>
+            </div>
+            <div class="student-col" style="color: var(--warning-600); font-weight:600;">55%</div>
+            <div class="student-col">🔥 4j</div>
+            <div class="student-col"><span class="alert-indicator warning">En baisse</span></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Tableau de bord</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-8);
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .welcome-text h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-2);
+    }
+    .welcome-text p {
+      font-size: var(--text-base);
+      color: rgba(255,255,255,0.8);
+      max-width: 450px;
+    }
+    .welcome-stats {
+      display: flex;
+      gap: var(--space-6);
+      position: relative;
+      z-index: 1;
+    }
+    .welcome-stat {
+      text-align: center;
+    }
+    .welcome-stat .ws-value {
+      font-size: var(--text-3xl);
+      font-weight: var(--font-bold);
+    }
+    .welcome-stat .ws-label {
+      font-size: var(--text-xs);
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .today-objectives {
+      margin-bottom: var(--space-8);
+    }
+    .objectives-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .objective-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      transition: all var(--transition-fast);
+    }
+    .objective-item:hover {
+      border-color: var(--primary-300);
+      box-shadow: var(--shadow-sm);
+    }
+    .objective-check {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--neutral-300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: var(--text-xs);
+    }
+    .objective-check.done {
+      background: var(--success-500);
+      border-color: var(--success-500);
+      color: white;
+    }
+    .objective-info {
+      flex: 1;
+    }
+    .objective-title {
+      font-weight: var(--font-medium);
+      color: var(--neutral-800);
+      font-size: var(--text-sm);
+    }
+    .objective-meta {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-top: 2px;
+    }
+    .objective-xp {
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--warning-600);
+    }
+
+    .subject-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .subject-card:hover {
+      border-color: var(--primary-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      color: inherit;
+    }
+    .subject-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-2xl);
+      margin-bottom: var(--space-4);
+    }
+    .subject-name {
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-1);
+    }
+    .subject-chapter {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-4);
+    }
+    .subject-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-2);
+    }
+
+    .streak-card {
+      background: linear-gradient(135deg, var(--orange-500), var(--warning-500));
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      color: white;
+      text-align: center;
+    }
+    .streak-number {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1;
+      margin: var(--space-3) 0;
+    }
+    .streak-label {
+      font-size: var(--text-sm);
+      opacity: 0.9;
+    }
+    .streak-days {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+    .streak-day {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: var(--font-bold);
+    }
+    .streak-day.active {
+      background: rgba(255,255,255,0.9);
+      color: var(--orange-600);
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--neutral-100);
+    }
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+    .activity-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+    .activity-text {
+      flex: 1;
+      font-size: var(--text-sm);
+      color: var(--neutral-700);
+    }
+    .activity-time {
+      font-size: var(--text-xs);
+      color: var(--neutral-400);
+    }
+
+    .level-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      text-align: center;
+    }
+    .level-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-4);
+      background: linear-gradient(135deg, var(--primary-500), var(--purple-500));
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-2xl);
+      color: white;
+      font-weight: var(--font-bold);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .level-name {
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+      font-size: var(--text-lg);
+    }
+    .level-xp-info {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin: var(--space-2) 0 var(--space-4);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Plateforme nationale</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item active">
+            <span class="nav-icon">📊</span>
+            <span>Tableau de bord</span>
+          </a>
+          <a href="catalog.html" class="nav-item">
+            <span class="nav-icon">📚</span>
+            <span>Mes cours</span>
+          </a>
+          <a href="exercise.html" class="nav-item">
+            <span class="nav-icon">✏️</span>
+            <span>Exercices</span>
+            <span class="nav-badge">3</span>
+          </a>
+          <a href="rankings.html" class="nav-item">
+            <span class="nav-icon">🏆</span>
+            <span>Classement</span>
+          </a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item">
+            <span class="nav-icon">👤</span>
+            <span>Mon profil</span>
+          </a>
+          <a href="results.html" class="nav-item">
+            <span class="nav-icon">🏅</span>
+            <span>Récompenses</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">⚙️</span>
+            <span>Paramètres</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info">
+            <div class="user-name">Lucas Martin</div>
+            <div class="user-class">Seconde 4 — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Accueil</span>
+            <span class="separator">/</span>
+            <span class="current">Tableau de bord</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">
+            🔔
+            <span class="notif-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner animate-fadeInUp">
+          <div class="welcome-text">
+            <h1>Bonjour Lucas ! 👋</h1>
+            <p>Tu as 3 objectifs à compléter aujourd'hui. Continue ta série de 12 jours, c'est impressionnant !</p>
+          </div>
+          <div class="welcome-stats">
+            <div class="welcome-stat">
+              <div class="ws-value">78%</div>
+              <div class="ws-label">Progression</div>
+            </div>
+            <div class="welcome-stat">
+              <div class="ws-value">156</div>
+              <div class="ws-label">Exercices</div>
+            </div>
+            <div class="welcome-stat">
+              <div class="ws-value">12</div>
+              <div class="ws-label">Badges</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 320px; gap: var(--space-8);">
+          <div>
+            <!-- Objectives -->
+            <div class="today-objectives animate-fadeInUp delay-1">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Objectifs du jour</h2>
+                  <p class="card-subtitle">Complète tes objectifs pour gagner des XP bonus</p>
+                </div>
+                <span class="badge badge-primary">2/3 complétés</span>
+              </div>
+              <div class="objectives-list">
+                <div class="objective-item">
+                  <div class="objective-check done">✓</div>
+                  <div class="objective-info">
+                    <div class="objective-title" style="text-decoration: line-through; color: var(--neutral-400);">Terminer la leçon « Fonctions affines »</div>
+                    <div class="objective-meta">Mathématiques — Chapitre 5</div>
+                  </div>
+                  <div class="objective-xp">+20 XP ✅</div>
+                </div>
+                <div class="objective-item">
+                  <div class="objective-check done">✓</div>
+                  <div class="objective-info">
+                    <div class="objective-title" style="text-decoration: line-through; color: var(--neutral-400);">Réussir le quiz « La Révolution française »</div>
+                    <div class="objective-meta">Histoire-Géographie — Chapitre 3</div>
+                  </div>
+                  <div class="objective-xp">+15 XP ✅</div>
+                </div>
+                <div class="objective-item" style="border-color: var(--primary-200); background: var(--primary-50);">
+                  <div class="objective-check" style="border-color: var(--primary-400);">
+                  </div>
+                  <div class="objective-info">
+                    <div class="objective-title">Compléter 2 exercices de « Analyse de texte »</div>
+                    <div class="objective-meta">Français — Chapitre 4</div>
+                  </div>
+                  <div class="objective-xp">+25 XP</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subjects Grid -->
+            <div class="animate-fadeInUp delay-2">
+              <div class="card-header">
+                <h2 class="card-title">Mes matières</h2>
+                <a href="catalog.html" class="btn btn-secondary btn-sm">Voir tout</a>
+              </div>
+              <div class="grid grid-3" style="gap: var(--space-4);">
+                <a href="course.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--primary-100);">📐</div>
+                  <div class="subject-name">Mathématiques</div>
+                  <div class="subject-chapter">Chap. 5 — Fonctions affines</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>72%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" data-width="72%" style="width: 72%;"></div>
+                  </div>
+                </a>
+                <a href="catalog.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--success-100);">📖</div>
+                  <div class="subject-name">Français</div>
+                  <div class="subject-chapter">Chap. 4 — Analyse de texte</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>58%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill warning" data-width="58%" style="width: 58%;"></div>
+                  </div>
+                </a>
+                <a href="catalog.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--warning-100);">🏛️</div>
+                  <div class="subject-name">Histoire-Géo</div>
+                  <div class="subject-chapter">Chap. 3 — Révolution française</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>85%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill success" data-width="85%" style="width: 85%;"></div>
+                  </div>
+                </a>
+                <a href="catalog.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--purple-100);">🧬</div>
+                  <div class="subject-name">SVT</div>
+                  <div class="subject-chapter">Chap. 6 — La cellule</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>45%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill orange" data-width="45%" style="width: 45%;"></div>
+                  </div>
+                </a>
+                <a href="catalog.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--orange-100);">⚡</div>
+                  <div class="subject-name">Physique-Chimie</div>
+                  <div class="subject-chapter">Chap. 4 — Les forces</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>63%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" data-width="63%" style="width: 63%;"></div>
+                  </div>
+                </a>
+                <a href="catalog.html" class="subject-card">
+                  <div class="subject-icon" style="background: var(--danger-100);">🌍</div>
+                  <div class="subject-name">Anglais</div>
+                  <div class="subject-chapter">Chap. 5 — British Culture</div>
+                  <div class="subject-progress-label">
+                    <span>Progression</span>
+                    <span>91%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill success" data-width="91%" style="width: 91%;"></div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="flex flex-col gap-6">
+            <!-- Level -->
+            <div class="level-card animate-fadeInUp delay-1">
+              <div class="level-badge">12</div>
+              <div class="level-name">Explorateur</div>
+              <div class="level-xp-info">2 450 / 3 000 XP pour le niveau 13</div>
+              <div class="progress-bar progress-bar-lg">
+                <div class="progress-fill" data-width="82%" style="width: 82%;"></div>
+              </div>
+            </div>
+
+            <!-- Streak -->
+            <div class="streak-card animate-fadeInUp delay-2">
+              <div class="streak-label">🔥 Série en cours</div>
+              <div class="streak-number">12</div>
+              <div class="streak-label">jours consécutifs</div>
+              <div class="streak-days">
+                <span class="streak-day active">L</span>
+                <span class="streak-day active">M</span>
+                <span class="streak-day active">M</span>
+                <span class="streak-day active">J</span>
+                <span class="streak-day active">V</span>
+                <span class="streak-day active">S</span>
+                <span class="streak-day">D</span>
+              </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card animate-fadeInUp delay-3">
+              <div class="card-header">
+                <h3 class="card-title">Activité récente</h3>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--success-500);"></div>
+                <div class="activity-text">Quiz « Révolution française » réussi</div>
+                <div class="activity-time">Il y a 2h</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--primary-500);"></div>
+                <div class="activity-text">Leçon « Fonctions affines » terminée</div>
+                <div class="activity-time">Il y a 3h</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--warning-500);"></div>
+                <div class="activity-text">Badge « Matheux en herbe » obtenu</div>
+                <div class="activity-time">Hier</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--purple-500);"></div>
+                <div class="activity-text">Niveau 12 atteint !</div>
+                <div class="activity-time">Hier</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background: var(--success-500);"></div>
+                <div class="activity-text">5 exercices SVT complétés</div>
+                <div class="activity-time">Il y a 2j</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Chatbot FAB -->
+  <button class="chatbot-fab" onclick="toggleChatbot()">
+    💬
+    <span class="fab-badge">1</span>
+  </button>
+
+  <!-- Chatbot Panel -->
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div>
+          <div class="chatbot-name">Assistant ÉducIA</div>
+          <div class="chatbot-status">En ligne</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-bubble">
+          Salut Lucas ! 👋 Je suis ton assistant pédagogique. Je suis là pour t'aider à comprendre tes cours, pas pour faire tes exercices à ta place. Comment puis-je t'aider aujourd'hui ?
+        </div>
+      </div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>

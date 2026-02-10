@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Catalogue des cours</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .catalog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-6);
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--white);
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-5);
+      width: 360px;
+      transition: border-color var(--transition-fast);
+    }
+    .search-bar:focus-within {
+      border-color: var(--primary-400);
+    }
+    .search-bar input {
+      border: none;
+      outline: none;
+      font-size: var(--text-sm);
+      flex: 1;
+      font-family: var(--font-sans);
+      color: var(--neutral-800);
+    }
+    .search-bar input::placeholder {
+      color: var(--neutral-400);
+    }
+    .filter-pills {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      border: 1.5px solid var(--neutral-200);
+      background: var(--white);
+      color: var(--neutral-600);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-pill:hover {
+      border-color: var(--primary-300);
+      color: var(--primary-600);
+    }
+    .filter-pill.active {
+      background: var(--primary-500);
+      border-color: var(--primary-500);
+      color: white;
+    }
+    .course-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: all var(--transition-fast);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .course-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+      color: inherit;
+    }
+    .course-banner {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+    .course-banner .course-level {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+    }
+    .course-body {
+      padding: var(--space-5);
+    }
+    .course-subject {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--space-2);
+    }
+    .course-title {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-2);
+    }
+    .course-desc {
+      font-size: var(--text-sm);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-4);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .course-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+    .course-meta-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+    .course-progress-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--neutral-100);
+    }
+    .course-progress-row .progress-bar {
+      flex: 1;
+    }
+    .course-progress-label {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-600);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Plateforme nationale</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item">
+            <span class="nav-icon">📊</span><span>Tableau de bord</span>
+          </a>
+          <a href="catalog.html" class="nav-item active">
+            <span class="nav-icon">📚</span><span>Mes cours</span>
+          </a>
+          <a href="exercise.html" class="nav-item">
+            <span class="nav-icon">✏️</span><span>Exercices</span>
+            <span class="nav-badge">3</span>
+          </a>
+          <a href="rankings.html" class="nav-item">
+            <span class="nav-icon">🏆</span><span>Classement</span>
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item">
+            <span class="nav-icon">👤</span><span>Mon profil</span>
+          </a>
+          <a href="results.html" class="nav-item">
+            <span class="nav-icon">🏅</span><span>Récompenses</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">⚙️</span><span>Paramètres</span>
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info">
+            <div class="user-name">Lucas Martin</div>
+            <div class="user-class">Seconde 4 — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Accueil</span>
+            <span class="separator">/</span>
+            <span class="current">Catalogue des cours</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="catalog-header animate-fadeInUp">
+          <div>
+            <h1 class="text-2xl font-bold" style="color: var(--neutral-900);">Catalogue des cours</h1>
+            <p class="text-sm text-muted mt-2">Explore les cours de ton programme de Seconde</p>
+          </div>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Rechercher un cours, un chapitre...">
+          </div>
+        </div>
+
+        <div class="filter-pills animate-fadeInUp delay-1">
+          <span class="filter-pill active">Tous</span>
+          <span class="filter-pill">📐 Mathématiques</span>
+          <span class="filter-pill">📖 Français</span>
+          <span class="filter-pill">🏛️ Histoire-Géo</span>
+          <span class="filter-pill">🧬 SVT</span>
+          <span class="filter-pill">⚡ Physique-Chimie</span>
+          <span class="filter-pill">🌍 Anglais</span>
+          <span class="filter-pill">💻 SNT</span>
+        </div>
+
+        <div class="grid grid-3 animate-fadeInUp delay-2" style="gap: var(--space-5);">
+          <!-- Maths -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--primary-100), var(--primary-200));">
+              📐
+              <span class="course-level badge badge-primary">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--primary-600);">Mathématiques</div>
+              <div class="course-title">Fonctions affines et linéaires</div>
+              <div class="course-desc">Découvrir les fonctions affines, leur représentation graphique et leurs propriétés. Résoudre des équations et inéquations.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 8 leçons</span>
+                <span class="course-meta-item">✏️ 24 exercices</span>
+                <span class="course-meta-item">⏱️ 4h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 72%;"></div>
+                </div>
+                <span class="course-progress-label">72%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Français -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--success-100), #c6f6d5);">
+              📖
+              <span class="course-level badge badge-success">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--success-600);">Français</div>
+              <div class="course-title">L'analyse de texte littéraire</div>
+              <div class="course-desc">Maîtriser les outils d'analyse littéraire : figures de style, structure narrative, argumentation et commentaire composé.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 6 leçons</span>
+                <span class="course-meta-item">✏️ 18 exercices</span>
+                <span class="course-meta-item">⏱️ 3h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill warning" style="width: 58%;"></div>
+                </div>
+                <span class="course-progress-label">58%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Histoire -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--warning-100), #fde68a);">
+              🏛️
+              <span class="course-level badge badge-warning">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--warning-600);">Histoire-Géographie</div>
+              <div class="course-title">La Révolution française (1789-1799)</div>
+              <div class="course-desc">Comprendre les causes, le déroulement et les conséquences de la Révolution française. De la prise de la Bastille à Napoléon.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 10 leçons</span>
+                <span class="course-meta-item">✏️ 30 exercices</span>
+                <span class="course-meta-item">⏱️ 5h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill success" style="width: 85%;"></div>
+                </div>
+                <span class="course-progress-label">85%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- SVT -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--purple-100), #ddd6fe);">
+              🧬
+              <span class="course-level badge badge-purple">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--purple-600);">SVT</div>
+              <div class="course-title">La cellule, unité du vivant</div>
+              <div class="course-desc">Explorer la structure cellulaire, comprendre le métabolisme et la division cellulaire. De la cellule procaryote à eucaryote.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 7 leçons</span>
+                <span class="course-meta-item">✏️ 21 exercices</span>
+                <span class="course-meta-item">⏱️ 3h30 estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill orange" style="width: 45%;"></div>
+                </div>
+                <span class="course-progress-label">45%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Physique -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--orange-100), #fed7aa);">
+              ⚡
+              <span class="course-level badge badge-orange">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--orange-600);">Physique-Chimie</div>
+              <div class="course-title">Les forces et le mouvement</div>
+              <div class="course-desc">Étudier les forces, le principe d'inertie et la relation entre force et mouvement. Applications concrètes et expériences.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 8 leçons</span>
+                <span class="course-meta-item">✏️ 22 exercices</span>
+                <span class="course-meta-item">⏱️ 4h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 63%;"></div>
+                </div>
+                <span class="course-progress-label">63%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Anglais -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, var(--danger-100), #fecaca);">
+              🌍
+              <span class="course-level badge badge-danger">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--danger-600);">Anglais</div>
+              <div class="course-title">British Culture & Society</div>
+              <div class="course-desc">Découvrir la culture britannique à travers ses traditions, son histoire et sa société contemporaine. Enrichir son vocabulaire.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 6 leçons</span>
+                <span class="course-meta-item">✏️ 20 exercices</span>
+                <span class="course-meta-item">⏱️ 3h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill success" style="width: 91%;"></div>
+                </div>
+                <span class="course-progress-label">91%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- SNT -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, #e0f2fe, #bae6fd);">
+              💻
+              <span class="course-level badge badge-primary">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--primary-600);">SNT</div>
+              <div class="course-title">Internet et le Web</div>
+              <div class="course-desc">Comprendre le fonctionnement d'Internet, les protocoles réseau, et les bases du développement web (HTML, CSS).</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 5 leçons</span>
+                <span class="course-meta-item">✏️ 15 exercices</span>
+                <span class="course-meta-item">⏱️ 2h30 estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 33%;"></div>
+                </div>
+                <span class="course-progress-label">33%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- SES -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
+              📊
+              <span class="course-level badge badge-warning">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--warning-600);">SES</div>
+              <div class="course-title">Comment se forment les prix ?</div>
+              <div class="course-desc">Découvrir les mécanismes du marché, l'offre et la demande, et comprendre la formation des prix dans une économie.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 6 leçons</span>
+                <span class="course-meta-item">✏️ 16 exercices</span>
+                <span class="course-meta-item">⏱️ 3h estimées</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill warning" style="width: 50%;"></div>
+                </div>
+                <span class="course-progress-label">50%</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- EPS -->
+          <a href="course.html" class="course-card">
+            <div class="course-banner" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0);">
+              🏃
+              <span class="course-level badge badge-success">Seconde</span>
+            </div>
+            <div class="course-body">
+              <div class="course-subject" style="color: var(--success-600);">EPS — Théorie</div>
+              <div class="course-title">Entraînement et performance</div>
+              <div class="course-desc">Comprendre les principes de l'entraînement sportif, la physiologie de l'effort et la planification de la performance.</div>
+              <div class="course-meta">
+                <span class="course-meta-item">📄 4 leçons</span>
+                <span class="course-meta-item">✏️ 10 exercices</span>
+                <span class="course-meta-item">⏱️ 1h30 estimée</span>
+              </div>
+              <div class="course-progress-row">
+                <div class="progress-bar">
+                  <div class="progress-fill success" style="width: 80%;"></div>
+                </div>
+                <span class="course-progress-label">80%</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="chatbot-fab" onclick="toggleChatbot()">💬<span class="fab-badge">1</span></button>
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div>
+          <div class="chatbot-name">Assistant ÉducIA</div>
+          <div class="chatbot-status">En ligne</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-bubble">Tu cherches un cours en particulier ? Je peux t'aider à trouver le bon chapitre pour réviser !</div>
+      </div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>

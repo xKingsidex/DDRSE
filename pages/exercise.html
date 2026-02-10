@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Exercice interactif</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .exercise-layout {
+      display: grid;
+      grid-template-columns: 1fr var(--chatbot-width);
+      gap: 0;
+      min-height: calc(100vh - var(--header-height));
+    }
+    .exercise-main {
+      padding: var(--space-8);
+      max-width: 800px;
+    }
+    .exercise-progress-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .exercise-step-dots {
+      display: flex;
+      gap: var(--space-2);
+      flex: 1;
+    }
+    .step-dot {
+      flex: 1;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--neutral-200);
+    }
+    .step-dot.completed {
+      background: var(--success-500);
+    }
+    .step-dot.current {
+      background: var(--primary-500);
+    }
+    .exercise-step-label {
+      font-size: var(--text-sm);
+      color: var(--neutral-500);
+      font-weight: var(--font-medium);
+      white-space: nowrap;
+    }
+    .exercise-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+    }
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-6);
+    }
+    .exercise-type {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .exercise-xp-reward {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--warning-600);
+      background: var(--warning-50);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+    }
+    .exercise-question {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-3);
+    }
+    .exercise-context {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4);
+      background: var(--neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .exercise-context strong {
+      color: var(--neutral-800);
+    }
+    .exercise-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .exercise-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      border: 2px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-size: var(--text-base);
+      color: var(--neutral-700);
+    }
+    .exercise-option:hover {
+      border-color: var(--primary-300);
+      background: var(--primary-50);
+    }
+    .exercise-option.selected {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+      color: var(--primary-700);
+    }
+    .exercise-option.correct {
+      border-color: var(--success-500);
+      background: var(--success-50);
+      color: var(--success-600);
+    }
+    .exercise-option.incorrect {
+      border-color: var(--danger-500);
+      background: var(--danger-50);
+      color: var(--danger-600);
+    }
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: var(--font-bold);
+      font-size: var(--text-sm);
+      flex-shrink: 0;
+    }
+    .exercise-option.correct .option-letter {
+      background: var(--success-500);
+      color: white;
+    }
+    .exercise-option.incorrect .option-letter {
+      background: var(--danger-500);
+      color: white;
+    }
+    .exercise-result {
+      display: none;
+      margin-top: var(--space-6);
+      padding: var(--space-5);
+      border-radius: var(--radius-xl);
+      display: none;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .exercise-result.success {
+      background: var(--success-50);
+      border: 1px solid var(--success-500);
+      display: flex;
+    }
+    .exercise-result.error {
+      background: var(--danger-50);
+      border: 1px solid var(--danger-500);
+      display: flex;
+    }
+    .result-icon {
+      font-size: var(--text-2xl);
+    }
+    .result-text {
+      flex: 1;
+      font-size: var(--text-sm);
+      line-height: var(--leading-relaxed);
+    }
+    .result-text strong {
+      display: block;
+      font-size: var(--text-base);
+      margin-bottom: var(--space-1);
+    }
+    .xp-gain {
+      color: var(--warning-600);
+      font-weight: var(--font-bold);
+    }
+    .exercise-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: var(--space-6);
+    }
+    .hint-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-5);
+      background: var(--warning-50);
+      border: 1.5px solid var(--warning-200);
+      border-radius: var(--radius-lg);
+      color: var(--warning-600);
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+    .hint-btn:hover {
+      background: var(--warning-100);
+    }
+
+    /* Inline Chatbot for exercise page */
+    .exercise-chatbot {
+      background: var(--white);
+      border-left: 1px solid var(--neutral-200);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--header-height));
+      position: sticky;
+      top: var(--header-height);
+    }
+    .exercise-chatbot .chatbot-header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--neutral-200);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .exercise-chatbot .chatbot-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .exercise-chatbot .chatbot-input {
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--neutral-200);
+      display: flex;
+      gap: var(--space-3);
+    }
+    .exercise-chatbot .chatbot-input input {
+      flex: 1;
+      padding: var(--space-3) var(--space-4);
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .exercise-chatbot .chatbot-input input:focus {
+      border-color: var(--primary-400);
+    }
+    .exercise-chatbot .chatbot-input button {
+      padding: var(--space-3) var(--space-4);
+      background: var(--primary-500);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-size: var(--text-base);
+    }
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding: 0 var(--space-5) var(--space-3);
+    }
+    .quick-action {
+      padding: var(--space-2) var(--space-3);
+      background: var(--primary-50);
+      border: 1px solid var(--primary-200);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--primary-600);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+    .quick-action:hover {
+      background: var(--primary-100);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div>
+          <div class="logo-text">ÉducIA</div>
+          <div class="logo-subtitle">Plateforme nationale</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item">
+            <span class="nav-icon">📊</span><span>Tableau de bord</span>
+          </a>
+          <a href="catalog.html" class="nav-item">
+            <span class="nav-icon">📚</span><span>Mes cours</span>
+          </a>
+          <a href="exercise.html" class="nav-item active">
+            <span class="nav-icon">✏️</span><span>Exercices</span>
+            <span class="nav-badge">3</span>
+          </a>
+          <a href="rankings.html" class="nav-item">
+            <span class="nav-icon">🏆</span><span>Classement</span>
+          </a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span>Mon profil</span></a>
+          <a href="results.html" class="nav-item"><span class="nav-icon">🏅</span><span>Récompenses</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info">
+            <div class="user-name">Lucas Martin</div>
+            <div class="user-class">Seconde 4 — Lycée Voltaire</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Mathématiques</span>
+            <span class="separator">/</span>
+            <span>Fonctions affines</span>
+            <span class="separator">/</span>
+            <span class="current">Exercice 3</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+        </div>
+      </header>
+
+      <div class="exercise-layout">
+        <!-- Exercise Content -->
+        <div class="exercise-main animate-fadeInUp">
+          <!-- Progress -->
+          <div class="exercise-progress-bar">
+            <div class="exercise-step-dots">
+              <div class="step-dot completed"></div>
+              <div class="step-dot completed"></div>
+              <div class="step-dot current"></div>
+              <div class="step-dot"></div>
+              <div class="step-dot"></div>
+            </div>
+            <span class="exercise-step-label">Question 3/5</span>
+          </div>
+
+          <!-- Exercise Card -->
+          <div class="exercise-card">
+            <div class="exercise-header">
+              <div class="exercise-type">
+                <span class="badge badge-primary">QCM</span>
+                <span class="badge badge-purple">Coefficient directeur</span>
+              </div>
+              <div class="exercise-xp-reward">⭐ +15 XP</div>
+            </div>
+
+            <div class="exercise-question">
+              Soit la droite (d) passant par les points A(2, 5) et B(6, 13).
+              Quel est le coefficient directeur de cette droite ?
+            </div>
+
+            <div class="exercise-context">
+              <strong>Rappel :</strong> Le coefficient directeur d'une droite passant par deux points A(x₁, y₁) et B(x₂, y₂) se calcule avec la formule : <strong>a = (y₂ - y₁) / (x₂ - x₁)</strong>
+            </div>
+
+            <div class="exercise-options">
+              <div class="exercise-option" data-correct="false" onclick="selectAnswer(this, false)">
+                <span class="option-letter">A</span>
+                <span>a = 4</span>
+              </div>
+              <div class="exercise-option" data-correct="true" onclick="selectAnswer(this, true)">
+                <span class="option-letter">B</span>
+                <span>a = 2</span>
+              </div>
+              <div class="exercise-option" data-correct="false" onclick="selectAnswer(this, false)">
+                <span class="option-letter">C</span>
+                <span>a = 8</span>
+              </div>
+              <div class="exercise-option" data-correct="false" onclick="selectAnswer(this, false)">
+                <span class="option-letter">D</span>
+                <span>a = 1/2</span>
+              </div>
+            </div>
+
+            <div class="exercise-result" id="exerciseResult" style="display: none;"></div>
+
+            <div class="exercise-actions">
+              <button class="hint-btn" onclick="toggleChatbot(); document.getElementById('chatInput').focus();">
+                💡 Demander un indice à l'IA
+              </button>
+              <div style="display:flex; gap: var(--space-3);">
+                <a href="exercise.html" class="btn btn-outline">Passer</a>
+                <a href="results.html" class="btn btn-primary">Valider</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Previous answers -->
+          <div style="margin-top: var(--space-6);">
+            <div class="card" style="padding: var(--space-5);">
+              <div style="font-size: var(--text-sm); font-weight: 600; color: var(--neutral-900); margin-bottom: var(--space-4);">Résultats précédents</div>
+              <div style="display: flex; gap: var(--space-3);">
+                <div style="display:flex; align-items:center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--success-50); border-radius: var(--radius-lg); font-size: var(--text-sm);">
+                  <span style="color: var(--success-500);">✓</span> Question 1 — Correcte
+                </div>
+                <div style="display:flex; align-items:center; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--success-50); border-radius: var(--radius-lg); font-size: var(--text-sm);">
+                  <span style="color: var(--success-500);">✓</span> Question 2 — Correcte
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integrated Chatbot -->
+        <div class="exercise-chatbot">
+          <div class="chatbot-header">
+            <div class="chatbot-avatar" style="width:32px;height:32px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--primary-500),var(--primary-300));display:flex;align-items:center;justify-content:center;color:white;font-size:var(--text-base);">🤖</div>
+            <div>
+              <div style="font-weight: 600; font-size: var(--text-sm);">Assistant ÉducIA</div>
+              <div style="font-size: var(--text-xs); color: var(--success-500);">En ligne — Prêt à t'aider</div>
+            </div>
+          </div>
+
+          <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-message bot">
+              <div class="chat-avatar">🤖</div>
+              <div class="chat-bubble">
+                Salut Lucas ! Tu travailles sur le coefficient directeur. C'est une notion importante ! 📐<br><br>
+                N'hésite pas à me poser des questions si tu bloques, mais souviens-toi : je ne te donnerai pas la réponse directement. Je suis là pour te guider vers la solution !
+              </div>
+            </div>
+
+            <div class="chat-message user">
+              <div class="chat-bubble">Comment je calcule le coefficient directeur avec deux points ?</div>
+              <div class="chat-avatar">LM</div>
+            </div>
+
+            <div class="chat-message bot">
+              <div class="chat-avatar">🤖</div>
+              <div class="chat-bubble">
+                Bonne question ! Voici comment raisonner :<br><br>
+                1️⃣ Repère les coordonnées de tes deux points<br>
+                2️⃣ Le coefficient directeur mesure « de combien y change quand x change »<br>
+                3️⃣ Utilise la formule : variation de y divisée par variation de x<br><br>
+                Essaie de l'appliquer avec A(2, 5) et B(6, 13). Quelle est la variation de y entre ces deux points ?
+              </div>
+            </div>
+
+            <div class="chat-message user">
+              <div class="chat-bubble">La variation de y c'est 13 - 5 = 8 ?</div>
+              <div class="chat-avatar">LM</div>
+            </div>
+
+            <div class="chat-message bot">
+              <div class="chat-avatar">🤖</div>
+              <div class="chat-bubble">
+                Exactement ! y₂ - y₁ = 13 - 5 = 8 ✅<br><br>
+                Maintenant, quelle est la variation de x ? Une fois que tu l'as, tu pourras calculer le coefficient directeur en divisant les deux. Tu y es presque ! 💪
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="quick-action" onclick="document.getElementById('chatInput').value='Je ne comprends pas la formule'; sendChatMessage();">Je ne comprends pas</button>
+            <button class="quick-action" onclick="document.getElementById('chatInput').value='Peux-tu me donner un indice ?'; sendChatMessage();">Un indice</button>
+            <button class="quick-action" onclick="document.getElementById('chatInput').value='Peux-tu réexpliquer autrement ?'; sendChatMessage();">Réexpliquer</button>
+          </div>
+
+          <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Pose ta question...">
+            <button onclick="sendChatMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+</body>
+</html>

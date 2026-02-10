@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉducIA — Mon profil</title>
+  <link rel="stylesheet" href="../css/design-system.css">
+  <style>
+    .profile-hero {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-800));
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      margin-bottom: var(--space-8);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    }
+    .profile-avatar-big {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-3xl);
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 3px solid rgba(255,255,255,0.3);
+    }
+    .profile-hero-info {
+      flex: 1;
+    }
+    .profile-hero-info h1 {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-1);
+    }
+    .profile-hero-info p {
+      opacity: 0.8;
+      font-size: var(--text-base);
+    }
+    .profile-hero-stats {
+      display: flex;
+      gap: var(--space-8);
+      margin-top: var(--space-4);
+    }
+    .profile-hero-stat .phs-value {
+      font-size: var(--text-2xl);
+      font-weight: 800;
+    }
+    .profile-hero-stat .phs-label {
+      font-size: var(--text-xs);
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .competency-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+    }
+    .competency-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--neutral-100);
+    }
+    .competency-item:last-child {
+      border-bottom: none;
+    }
+    .competency-name {
+      flex: 1;
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--neutral-800);
+    }
+    .competency-bar {
+      width: 200px;
+    }
+    .competency-value {
+      width: 50px;
+      text-align: right;
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+    }
+
+    .radar-placeholder {
+      width: 100%;
+      height: 300px;
+      background: var(--neutral-50);
+      border: 2px dashed var(--neutral-200);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .radar-chart {
+      width: 260px;
+      height: 260px;
+      position: relative;
+    }
+    .radar-axis {
+      position: absolute;
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-600);
+    }
+    .radar-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .strength-weakness {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+    .sw-card {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+    }
+    .sw-card h3 {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      margin-bottom: var(--space-4);
+    }
+    .sw-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-2);
+      font-size: var(--text-sm);
+    }
+    .sw-item.strength {
+      background: var(--success-50);
+      color: var(--success-600);
+    }
+    .sw-item.weakness {
+      background: var(--warning-50);
+      color: var(--warning-600);
+    }
+
+    .weekly-chart {
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+    }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-3);
+      height: 180px;
+      padding-top: var(--space-4);
+    }
+    .chart-bar-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 40px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      background: linear-gradient(180deg, var(--primary-400), var(--primary-600));
+      transition: height var(--transition-slow);
+    }
+    .chart-bar-label {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-top: var(--space-2);
+    }
+    .chart-bar-value {
+      font-size: var(--text-xs);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-700);
+      margin-bottom: var(--space-1);
+    }
+
+    .subject-breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+    }
+    .subject-stat {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      background: var(--white);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-lg);
+    }
+    .subject-stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xl);
+    }
+    .subject-stat-info {
+      flex: 1;
+    }
+    .subject-stat-name {
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      color: var(--neutral-800);
+    }
+    .subject-stat-score {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+    .subject-stat-pct {
+      font-size: var(--text-lg);
+      font-weight: var(--font-bold);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">E</div>
+        <div><div class="logo-text">ÉducIA</div><div class="logo-subtitle">Plateforme nationale</div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Principal</div>
+          <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span><span>Tableau de bord</span></a>
+          <a href="catalog.html" class="nav-item"><span class="nav-icon">📚</span><span>Mes cours</span></a>
+          <a href="exercise.html" class="nav-item"><span class="nav-icon">✏️</span><span>Exercices</span></a>
+          <a href="rankings.html" class="nav-item"><span class="nav-icon">🏆</span><span>Classement</span></a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Mon espace</div>
+          <a href="profile.html" class="nav-item active"><span class="nav-icon">👤</span><span>Mon profil</span></a>
+          <a href="results.html" class="nav-item"><span class="nav-icon">🏅</span><span>Récompenses</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">LM</div>
+          <div class="user-info"><div class="user-name">Lucas Martin</div><div class="user-class">Seconde 4 — Lycée Voltaire</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-breadcrumb">
+            <span>Mon espace</span><span class="separator">/</span><span class="current">Mon profil</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-streak">🔥 12 jours</div>
+          <div class="header-xp">⭐ 2 450 XP</div>
+          <button class="header-notif">🔔<span class="notif-dot"></span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <!-- Profile Hero -->
+        <div class="profile-hero animate-fadeInUp">
+          <div class="profile-avatar-big">LM</div>
+          <div class="profile-hero-info">
+            <h1>Lucas Martin</h1>
+            <p>Seconde 4 — Lycée Voltaire, Paris — Académie de Paris</p>
+            <div class="profile-hero-stats">
+              <div class="profile-hero-stat">
+                <div class="phs-value">2 450</div>
+                <div class="phs-label">XP Total</div>
+              </div>
+              <div class="profile-hero-stat">
+                <div class="phs-value">Niv. 12</div>
+                <div class="phs-label">Explorateur</div>
+              </div>
+              <div class="profile-hero-stat">
+                <div class="phs-value">156</div>
+                <div class="phs-label">Exercices</div>
+              </div>
+              <div class="profile-hero-stat">
+                <div class="phs-value">78%</div>
+                <div class="phs-label">Réussite</div>
+              </div>
+              <div class="profile-hero-stat">
+                <div class="phs-value">12</div>
+                <div class="phs-label">Badges</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-bottom: var(--space-8);">
+          <!-- Strengths & Weaknesses -->
+          <div class="sw-card animate-fadeInUp delay-1">
+            <h3 style="color: var(--success-600);">💪 Points forts</h3>
+            <div class="sw-item strength">
+              <span>📈</span> Représentation graphique — 92% de réussite
+            </div>
+            <div class="sw-item strength">
+              <span>🏛️</span> Chronologie historique — 88% de réussite
+            </div>
+            <div class="sw-item strength">
+              <span>🌍</span> Compréhension écrite (Anglais) — 95% de réussite
+            </div>
+            <div class="sw-item strength">
+              <span>🧬</span> Vocabulaire scientifique — 87% de réussite
+            </div>
+          </div>
+
+          <div class="sw-card animate-fadeInUp delay-2">
+            <h3 style="color: var(--warning-600);">🎯 Axes d'amélioration</h3>
+            <div class="sw-item weakness">
+              <span>📐</span> Résolution d'inéquations — 52% de réussite
+            </div>
+            <div class="sw-item weakness">
+              <span>📖</span> Commentaire composé — 48% de réussite
+            </div>
+            <div class="sw-item weakness">
+              <span>⚡</span> Calcul de forces — 55% de réussite
+            </div>
+            <div class="sw-item weakness">
+              <span>📊</span> Analyse de données (SES) — 60% de réussite
+            </div>
+          </div>
+        </div>
+
+        <!-- Competencies by Subject -->
+        <div class="competency-card animate-fadeInUp delay-2" style="margin-bottom: var(--space-8);">
+          <div class="card-header">
+            <h2 class="card-title">Progression par matière</h2>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">📐</span>
+            <span class="competency-name">Mathématiques</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill" style="width: 72%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--primary-600);">72%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">📖</span>
+            <span class="competency-name">Français</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill warning" style="width: 58%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--warning-600);">58%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">🏛️</span>
+            <span class="competency-name">Histoire-Géographie</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill success" style="width: 85%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--success-600);">85%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">🧬</span>
+            <span class="competency-name">SVT</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill orange" style="width: 45%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--orange-600);">45%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">⚡</span>
+            <span class="competency-name">Physique-Chimie</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill" style="width: 63%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--primary-600);">63%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">🌍</span>
+            <span class="competency-name">Anglais</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill success" style="width: 91%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--success-600);">91%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">💻</span>
+            <span class="competency-name">SNT</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill orange" style="width: 33%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--orange-600);">33%</span>
+          </div>
+          <div class="competency-item">
+            <span style="font-size: var(--text-lg);">📊</span>
+            <span class="competency-name">SES</span>
+            <div class="competency-bar">
+              <div class="progress-bar"><div class="progress-fill warning" style="width: 50%;"></div></div>
+            </div>
+            <span class="competency-value" style="color: var(--warning-600);">50%</span>
+          </div>
+        </div>
+
+        <!-- Weekly Activity -->
+        <div class="weekly-chart animate-fadeInUp delay-3">
+          <div class="card-header">
+            <h2 class="card-title">Activité hebdomadaire</h2>
+            <span class="badge badge-success">+12% vs semaine dernière</span>
+          </div>
+          <div class="chart-bars">
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">45 min</div>
+              <div class="chart-bar" style="height: 60%;"></div>
+              <div class="chart-bar-label">Lun</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">1h10</div>
+              <div class="chart-bar" style="height: 85%;"></div>
+              <div class="chart-bar-label">Mar</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">30 min</div>
+              <div class="chart-bar" style="height: 40%;"></div>
+              <div class="chart-bar-label">Mer</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">55 min</div>
+              <div class="chart-bar" style="height: 70%;"></div>
+              <div class="chart-bar-label">Jeu</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">1h25</div>
+              <div class="chart-bar" style="height: 100%;"></div>
+              <div class="chart-bar-label">Ven</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">40 min</div>
+              <div class="chart-bar" style="height: 50%; background: linear-gradient(180deg, var(--primary-300), var(--primary-400));" ></div>
+              <div class="chart-bar-label">Sam</div>
+            </div>
+            <div class="chart-bar-container">
+              <div class="chart-bar-value">—</div>
+              <div class="chart-bar" style="height: 5%; background: var(--neutral-200);"></div>
+              <div class="chart-bar-label">Dim</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="card animate-fadeInUp delay-4" style="margin-top: var(--space-8);">
+          <div class="card-header">
+            <h2 class="card-title">🤖 Recommandations de l'IA</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4);">
+            <div style="padding: var(--space-5); background: var(--primary-50); border-radius: var(--radius-lg); border-left: 3px solid var(--primary-500);">
+              <div style="font-weight: 600; font-size: var(--text-sm); color: var(--primary-700); margin-bottom: var(--space-2);">📐 Mathématiques</div>
+              <p style="font-size: var(--text-sm); color: var(--neutral-600);">Révise les inéquations du premier degré. 3 exercices ciblés sont disponibles pour toi.</p>
+              <a href="exercise.html" class="btn btn-primary btn-sm" style="margin-top: var(--space-3);">Commencer</a>
+            </div>
+            <div style="padding: var(--space-5); background: var(--success-50); border-radius: var(--radius-lg); border-left: 3px solid var(--success-500);">
+              <div style="font-weight: 600; font-size: var(--text-sm); color: var(--success-600); margin-bottom: var(--space-2);">📖 Français</div>
+              <p style="font-size: var(--text-sm); color: var(--neutral-600);">Le commentaire composé te pose encore problème. Essaie la méthode pas-à-pas.</p>
+              <a href="catalog.html" class="btn btn-success btn-sm" style="margin-top: var(--space-3);">Voir la leçon</a>
+            </div>
+            <div style="padding: var(--space-5); background: var(--warning-50); border-radius: var(--radius-lg); border-left: 3px solid var(--warning-500);">
+              <div style="font-weight: 600; font-size: var(--text-sm); color: var(--warning-600); margin-bottom: var(--space-2);">⚡ Physique-Chimie</div>
+              <p style="font-size: var(--text-sm); color: var(--neutral-600);">Le calcul des forces nécessite plus de pratique. Rejoue les exercices du chapitre 4.</p>
+              <a href="exercise.html" class="btn btn-secondary btn-sm" style="margin-top: var(--space-3);">Réviser</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="chatbot-fab" onclick="toggleChatbot()">💬</button>
+  <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar">🤖</div>
+        <div><div class="chatbot-name">Assistant ÉducIA</div><div class="chatbot-status">En ligne</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeChatbot()">✕</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-message bot"><div class="chat-avatar">🤖</div><div class="chat-bubble">Ton profil montre que tu es très fort en Anglais et en Histoire ! 🌟 Je te recommande de travailler un peu plus le Français et les SVT cette semaine.</div></div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Pose ta question...">
+      <button onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+  <script src="../js/app.js"></script>
+</body>
+</html>
